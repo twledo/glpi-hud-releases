@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abrir chamado</title>
+<style>body{font:16px system-ui;background:#0f172a;color:#e2e8f0;display:grid;place-items:center;height:100vh;margin:0;text-align:center}
+a{color:#38bdf8}p{margin:.4rem}</style></head><body><div>
+<p id="t">Abrindo o chamado no GLPI HUD…</p>
+<p><a id="app" href="#">Abrir no GLPI HUD</a> · <a id="glpi" href="#">Abrir no GLPI</a></p></div>
+<script>
+const q = new URLSearchParams(location.search);
+const id = q.get("id") || "";
+let glpi = "";
+try {
+  const u = new URL(q.get("g") || "");
+  // só endereço de chamado do GLPI, para a página não virar redirecionador aberto
+  if (/^https?:$/.test(u.protocol) && u.pathname.endsWith("/front/ticket.form.php") && /^\d+$/.test(id)) {
+    u.search = "?id=" + id; glpi = u.href;
+  }
+} catch {}
+const app = /^\d+$/.test(id) ? "glpihud://chamado/" + id : "";
+document.getElementById("app").href = app || "#";
+document.getElementById("glpi").href = glpi || "#";
+if (!app) document.getElementById("t").textContent = "Link inválido.";
+else {
+  let saiu = false;
+  const marca = () => { saiu = true; };
+  addEventListener("blur", marca);
+  document.addEventListener("visibilitychange", () => document.hidden && marca());
+  location.href = app;
+  setTimeout(() => { if (!saiu && glpi) location.replace(glpi); }, 1800);
+}
+</script></body></html>
